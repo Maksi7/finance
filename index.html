@@ -190,7 +190,7 @@ textarea.inp{height:auto;padding:10px 12px;resize:vertical}
 
 <div class="sheetwrap" id="sheetWrap" hidden><div class="backdrop" id="backdrop"></div><section class="sheet" id="sheet" role="dialog" aria-modal="true"></section></div>
 <div class="toast" id="toast" hidden></div>
-<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="importFile" hidden>
 
 <script>
 {
@@ -706,10 +706,11 @@ function settingsSheet(){
    <button class="btn ghost" id="sKeep">Сохранить настройки</button>
    <button class="btn ghost" data-act="import">Загрузить выписку банка или СМС</button>
    <div class="card sky" style="padding:14px"><h2 style="margin-bottom:6px;color:var(--sky-ink)">Резервная копия</h2><p class="small" style="margin:0 0 10px">Данные хранятся только на этом устройстве. Сохраняй файл раз в неделю-две и при смене телефона загружай его обратно.${S.settings.lastBackup?` Последняя: ${new Date(S.settings.lastBackup).toLocaleDateString('ru-RU')}.`:''}</p>
-   <div class="row wrapr" style="gap:8px"><button class="btn" data-act="backup">Сохранить файл</button><button class="btn ghost" id="sImport">Загрузить из файла</button></div><p class="small" id="importMsg" style="margin:8px 0 0"></p></div>
+   <div class="row wrapr" style="gap:8px"><button class="btn" data-act="backup">Сохранить файл</button><button class="btn ghost" id="sImport">Загрузить из файла</button></div><p class="small" id="importMsg" style="margin:8px 0 0"></p><details class="more" style="margin-top:8px"><summary>Вставить текст резервной копии</summary><textarea class="inp" id="sPasteTxt" rows="4" placeholder="Вставь сюда весь текст из файла"></textarea><button class="btn ghost" id="sPasteGo" style="margin-top:8px">Загрузить из текста</button></details></div>
    <button class="btn danger" id="sReset">Стереть все данные</button></div>`,s=>{
     s.querySelector('#sKeep').onclick=()=>{S.settings.safety=num(s.querySelector('#sSafety').value);Object.keys(S.rates).forEach(c=>S.rates[c]=num(s.querySelector('#rate_'+c).value)||S.rates[c]);save();closeSheet();render();toast('Настройки сохранены')};
     s.querySelector('#sImport').onclick=()=>$('#importFile').click();
+    s.querySelector('#sPasteGo').onclick=()=>{try{const d=JSON.parse(s.querySelector('#sPasteTxt').value.trim());if(!d||!Array.isArray(d.tx)||!Array.isArray(d.debts)||!Array.isArray(d.accounts))throw 0;S=d;save();closeSheet();render();toast('Загружено: '+d.tx.length+' операций')}catch(e){s.querySelector('#importMsg').textContent='Текст не похож на резервную копию. Скопируй его целиком.'}};
     const r=s.querySelector('#sReset');r.onclick=()=>{if(r.dataset.sure){try{localStorage.removeItem(KEY)}catch(e){}S=seed();S.tx=[];S.accounts.forEach(a=>a.bal=null);save();closeSheet();render();toast('Данные стёрты')}else{r.dataset.sure=1;r.textContent='Точно стереть? Нажми ещё раз'}};
   });
 }
