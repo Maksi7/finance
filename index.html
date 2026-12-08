@@ -166,6 +166,40 @@ ol.prio{margin:0;padding-left:1.3em;display:grid;gap:8px;font-size:15px}
 .kcard b{display:block;font-size:15px}
 .fig.sm{height:140px}
 textarea.inp{height:auto;padding:10px 12px;resize:vertical}
+.btn,.chip,.li,.icon-btn,.fab,nav.tabs button,.seg button{transition:transform .12s ease,background-color .2s ease,color .2s ease}
+.btn:active,.chip:active,.li:active,.icon-btn:active,.fab:active,nav.tabs button:active{transform:scale(.96)}
+.catbar{display:flex;align-items:center;gap:10px}
+.catbar .t>.row{display:flex;font-size:15px;color:var(--ink);white-space:nowrap}
+.catbar small{font-weight:500}
+.wdbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:150px;align-items:end}
+.wd{display:grid;grid-template-rows:18px 1fr 18px;height:100%;justify-items:center;gap:4px}
+.wd i{align-self:end;width:min(26px,70%);border-radius:10px;background:var(--graph);opacity:.75;display:block}
+.wd i.hot{background:var(--peach-ink);opacity:1}
+.wd b{font-size:12px;color:var(--muted)}
+.wd span{font-size:11px;color:var(--peach-ink);font-weight:700;align-self:end}
+ul.ins{margin:0;padding-left:1.1em;display:grid;gap:8px;font-size:15px}
+@media (prefers-reduced-motion:no-preference){
+.anim .card{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.anim .grid>.card:nth-child(2){animation-delay:.05s}.anim .grid>.card:nth-child(3){animation-delay:.1s}.anim .grid>.card:nth-child(4){animation-delay:.15s}.anim .grid>.card:nth-child(5){animation-delay:.2s}.anim .grid>.card:nth-child(6){animation-delay:.25s}.anim .grid>.card:nth-child(n+7){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}}
+.anim .gbar{transform-box:fill-box;transform-origin:50% 100%;animation:growY .75s cubic-bezier(.2,.8,.2,1) both}
+@keyframes growY{from{transform:scaleY(0)}}
+.anim .wd i{transform-origin:50% 100%;animation:growY .8s cubic-bezier(.2,.8,.2,1) both}
+.anim .arc{animation:arc 1.1s cubic-bezier(.3,.7,.2,1) both}
+@keyframes arc{from{stroke-dasharray:0 1000}}
+.anim .line-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s cubic-bezier(.4,.1,.2,1) .1s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.anim .area-fade{animation:fadeIn 1s .4s both}
+.anim .pop{transform-box:fill-box;transform-origin:center;animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes fadeIn{from{opacity:0}}
+.anim .bar>i{animation:widen .9s cubic-bezier(.2,.8,.2,1) .15s both}
+@keyframes widen{from{width:0}}
+.anim .stackbar i{transform-origin:0 50%;animation:growX .8s cubic-bezier(.2,.8,.2,1) both}
+.anim .stackbar i:nth-child(2){animation-delay:.06s}.anim .stackbar i:nth-child(3){animation-delay:.12s}.anim .stackbar i:nth-child(4){animation-delay:.18s}.anim .stackbar i:nth-child(n+5){animation-delay:.24s}
+@keyframes growX{from{transform:scaleX(0)}}
+.anim .alert{animation:rise .5s .25s both}
+}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style>
 
@@ -184,7 +218,7 @@ textarea.inp{height:auto;padding:10px 12px;resize:vertical}
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
   <button data-tab="ops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Операции</button>
   <button data-tab="debts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>Долги</button>
-  <button data-tab="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Цели</button>
+  <button data-tab="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Анализ</button>
   <button data-tab="tips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Советы</button>
 </nav>
 
@@ -358,8 +392,9 @@ function warnings(){
 }
 
 /* ---- views ---- */
+let animNext=true;
 let tab='home',homeK=mk(today()),opsK=mk(today()),opsType='all',opsQ='',extraPay=null;
-const svgRing=(p,label)=>{const r=34,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--pill)" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--lav-ink)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*Math.min(1,p)} ${c}" transform="rotate(-90 42 42)"/><text x="42" y="48" text-anchor="middle">${label}</text></svg>`};
+const svgRing=(p,label)=>{const r=34,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--pill)" stroke-width="9"/><circle class="arc" cx="42" cy="42" r="${r}" fill="none" stroke="var(--lav-ink)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*Math.min(1,p)} ${c}" transform="rotate(-90 42 42)"/><text x="42" y="48" text-anchor="middle">${label}</text></svg>`};
 function alertsHtml(W){return W.map(([lv,txt,btn,act])=>`<div class="alert ${lv}"><span class="dot"></span><span>${esc(txt)}</span>${btn?`<button class="btn sm ghost" data-act="${esc(act)}">${esc(btn)}</button>`:''}</div>`).join('')}
 function txRow(t){
   const isD=t.type==='debt',isI=t.type==='income',isT=t.type==='transfer';
@@ -466,6 +501,7 @@ function viewHome(){
   <section class="card"><h2>Куда ушли деньги</h2>
     ${cats.length?`<div class="donut"><div id="donut"></div><div>${cats.map(([id,v])=>{const c=id==='debt'?DEBTCAT:cat(id);const p=prev.by[id]||0;const d=p?Math.round((v-p)/p*100):null;return `<div class="catrow"><i style="background:${esc(c.color)}"></i><span>${esc(c.name)}</span><b class="num">${rub(v)}</b><span class="delta ${d>0?'up':d<0?'down':''}">${d==null?'—':(d>0?'+':'')+d+'%'}</span></div>`}).join('')}</div></div>`:'<p class="muted small">В этом месяце трат пока нет.</p>'}
   </section>
+  ${goalsHtml()}
   <section class="card"><div class="row between"><h2>Счета</h2><button class="btn sm ghost" data-act="balances">Изменить</button></div>
     <div class="tiles">${S.accounts.map(a=>`<div class="tile"><small>${esc(a.name)}</small><b class="num">${a.bal==null?'—':rub(a.bal)}</b></div>`).join('')}</div>
   </section>
@@ -476,12 +512,12 @@ function partnerLine(){let bal=0;for(const t of S.tx){if(t.type!=='expense'||!t.
 
 function drawMonthChart(){
   const s=$('#monthChart');if(!s)return;
-  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;const ks=[];for(let i=-5;i<=0;i++)ks.push(addMonths(homeK,i));
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H||(s.__w===W&&s.__h===H))return;s.__w=W;s.__h=H;const ks=[];for(let i=-5;i<=0;i++)ks.push(addMonths(homeK,i));
     const data=ks.map(k=>({k,...stats(k)}));const max=Math.max(1,...data.map(d=>Math.max(d.inc,d.spent)));
     const top=24,bot=26,ph=H-top-bot,gw=W/6,pw=Math.min(24,gw*0.26);
     let out='';data.forEach((d,i)=>{const cx=gw*i+gw/2;const hi=Math.max(pw,d.inc/max*ph),hs=Math.max(pw,d.spent/max*ph);const sel=d.k===homeK;
-      out+=`<rect x="${cx-pw-2}" y="${top+ph-hi}" width="${pw}" height="${hi}" rx="${pw/2}" fill="var(--pill)" ${d.inc?'':'opacity=".45"'}/>`;
-      out+=`<rect x="${cx+2}" y="${top+ph-hs}" width="${pw}" height="${hs}" rx="${pw/2}" fill="var(--graph)" ${d.spent?(sel?'':'opacity=".72"'):'opacity=".18"'}/>`;
+      out+=`<rect class="gbar" style="animation-delay:${i*70}ms" x="${cx-pw-2}" y="${top+ph-hi}" width="${pw}" height="${hi}" rx="${pw/2}" fill="var(--pill)" ${d.inc?'':'opacity=".45"'}/>`;
+      out+=`<rect class="gbar" style="animation-delay:${i*70+40}ms" x="${cx+2}" y="${top+ph-hs}" width="${pw}" height="${hs}" rx="${pw/2}" fill="var(--graph)" ${d.spent?(sel?'':'opacity=".72"'):'opacity=".18"'}/>`;
       if(sel||W>520)out+=`<text x="${cx}" y="${top+ph-Math.max(hi,hs)-7}" text-anchor="middle" style="fill:var(--ink)">${d.spent?kfmt(d.spent):''}</text>`;
       const [y,m]=d.k.split('-').map(Number);out+=`<text x="${cx}" y="${H-6}" text-anchor="middle" style="${sel?'fill:var(--ink);font-weight:800':''}">${MONS[m-1]}</text>`;
       out+=`<rect x="${gw*i}" y="0" width="${gw}" height="${H}" fill="transparent" data-mk="${d.k}" style="cursor:pointer"/>`});
@@ -489,14 +525,14 @@ function drawMonthChart(){
   draw();if(window.__roM)window.__roM.disconnect();window.__roM=new ResizeObserver(draw);window.__roM.observe(s);
 }
 function drawDonut(){const el=$('#donut');if(!el)return;const st=stats(homeK);const e=Object.entries(st.by).sort((a,b)=>b[1]-a[1]);const tot=e.reduce((a,x)=>a+x[1],0)||1;const r=48,c=2*Math.PI*r;let off=0;
-  el.innerHTML=`<svg viewBox="0 0 132 132" width="132" height="132" role="img" aria-label="Доли категорий">${e.map(([id,v])=>{const col=id==='debt'?'var(--graph)':cat(id).color;const len=v/tot*c;const s=`<circle cx="66" cy="66" r="${r}" fill="none" stroke="${esc(col)}" stroke-width="18" stroke-dasharray="${Math.max(0,len-1.5)} ${c}" stroke-dashoffset="${-off}" transform="rotate(-90 66 66)"/>`;off+=len;return s}).join('')}<text x="66" y="63" text-anchor="middle" style="font:600 12px Onest,sans-serif;fill:var(--muted)">всего</text><text x="66" y="80" text-anchor="middle" style="font:800 15px Onest,sans-serif;fill:var(--ink)">${kfmt(tot)} ₽</text></svg>`}
+  el.innerHTML=`<svg viewBox="0 0 132 132" width="132" height="132" role="img" aria-label="Доли категорий">${e.map(([id,v])=>{const col=id==='debt'?'var(--graph)':cat(id).color;const len=v/tot*c;const s=`<circle class="arc" style="animation-delay:${(off/c*0.6).toFixed(2)}s" cx="66" cy="66" r="${r}" fill="none" stroke="${esc(col)}" stroke-width="18" stroke-dasharray="${Math.max(0,len-1.5)} ${c}" stroke-dashoffset="${-off}" transform="rotate(-90 66 66)"/>`;off+=len;return s}).join('')}<text x="66" y="63" text-anchor="middle" style="font:600 12px Onest,sans-serif;fill:var(--muted)">всего</text><text x="66" y="80" text-anchor="middle" style="font:800 15px Onest,sans-serif;fill:var(--ink)">${kfmt(tot)} ₽</text></svg>`}
 
 function drawDaily(){
   const s=$('#dailyChart');if(!s)return;const T=today();const k=homeK;const[y,m]=k.split('-').map(Number);const L=dim(y,m-1);const isCur=k===mk(T);
   const per=Array(L).fill(0);for(const t of S.tx){if(t.type==='expense'&&t.cat!=='home'&&t.date.slice(0,7)===k)per[+t.date.slice(8,10)-1]+=myShare(t)}
-  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;const max=Math.max(1,...per);const gw=W/L,bw=Math.max(3,gw*.55),top=8,bot=20,ph=H-top-bot;let o='';
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H||(s.__w===W&&s.__h===H))return;s.__w=W;s.__h=H;const max=Math.max(1,...per);const gw=W/L,bw=Math.max(3,gw*.55),top=8,bot=20,ph=H-top-bot;let o='';
     per.forEach((v,i)=>{const x=gw*i+gw/2-bw/2;const h=v?Math.max(bw,v/max*ph):bw;const isT=isCur&&i+1===T.getDate();const fut=isCur&&i+1>T.getDate();
-      o+=`<rect x="${x.toFixed(1)}" y="${(top+ph-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(bw/2).toFixed(1)}" fill="${isT?'var(--peach-ink)':'var(--graph)'}" opacity="${fut?.12:v?1:.2}"><title>${i+1}: ${rub(v)}</title></rect>`;
+      o+=`<rect class="gbar" style="animation-delay:${i*18}ms" x="${x.toFixed(1)}" y="${(top+ph-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(bw/2).toFixed(1)}" fill="${isT?'var(--peach-ink)':'var(--graph)'}" opacity="${fut?.12:v?1:.2}"><title>${i+1}: ${rub(v)}</title></rect>`;
       if(i===0||(i+1)%5===0)o+=`<text x="${(gw*i+gw/2).toFixed(1)}" y="${H-4}" text-anchor="middle">${i+1}</text>`});
     s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${o}</svg>`};
   draw();if(window.__roD)window.__roD.disconnect();window.__roD=new ResizeObserver(draw);window.__roD.observe(s);
@@ -504,11 +540,11 @@ function drawDaily(){
 function drawBurn(){
   const s=$('#burnChart');const series=lastBurn;if(!s)return;if(!series||series.length<2){s.style.display='none';return}
   const k0=mk(today());
-  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;const top=10,bot=22,l=6,r=8;const max=series[0]||1;const n=series.length-1;const X=i=>l+(W-l-r)*i/n,Y=v=>top+(H-top-bot)*(1-v/max);
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H||(s.__w===W&&s.__h===H))return;s.__w=W;s.__h=H;const top=10,bot=22,l=6,r=8;const max=series[0]||1;const n=series.length-1;const X=i=>l+(W-l-r)*i/n,Y=v=>top+(H-top-bot)*(1-v/max);
     const d=series.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
     let o='';let lastX=-99;
     for(let i=0;i<=n;i++){const kk=addMonths(k0,i);if(i===0||kk.endsWith('-01')){const x=X(i);if(x-lastX<34)continue;lastX=x;o+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${top}" y2="${H-bot}" stroke="var(--peach-ink)" opacity=".18"/><text x="${x.toFixed(1)}" y="${H-5}" text-anchor="${i===0?'start':'middle'}">${i===0?'сейчас':kk.slice(0,4)}</text>`}}
-    o+=`<path d="${d}L${X(n).toFixed(1)},${Y(0).toFixed(1)}L${X(0).toFixed(1)},${Y(0).toFixed(1)}Z" fill="var(--peach-ink)" opacity=".13"/><path d="${d}" fill="none" stroke="var(--peach-ink)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(n).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4.5" fill="var(--peach-ink)"/>`;
+    o+=`<path d="${d}L${X(n).toFixed(1)},${Y(0).toFixed(1)}L${X(0).toFixed(1)},${Y(0).toFixed(1)}Z" fill="var(--peach-ink)" opacity=".13" class="area-fade"/><path class="line-draw" pathLength="1" d="${d}" fill="none" stroke="var(--peach-ink)" stroke-width="2.5" stroke-linejoin="round"/><circle class="pop" style="animation-delay:1.3s" cx="${X(n).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4.5" fill="var(--peach-ink)"/>`;
     s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${o}</svg>`};
   draw();if(window.__roB)window.__roB.disconnect();window.__roB=new ResizeObserver(draw);window.__roB.observe(s);
 }
@@ -519,7 +555,7 @@ function viewOps(){
   const T=[['all','Все'],['expense','Траты'],['income','Доходы'],['debt','Долги'],['transfer','Переводы']];
   return `<section class="card"><div class="row between wrapr" style="gap:10px"><div class="monthnav"><button data-ok="-1" aria-label="Предыдущий месяц">‹</button><b>${monthTitle(opsK)}</b><button data-ok="1" aria-label="Следующий месяц">›</button></div><div class="row" style="gap:6px"><button class="btn sm" data-act="import">Загрузить выписку</button><button class="btn sm ghost" data-act="csv">CSV</button></div></div>
   <div class="seg" style="margin:12px 0 10px">${T.map(([v,l])=>`<button data-ot="${v}" aria-pressed="${opsType===v}">${l}</button>`).join('')}</div>
-  <input class="inp" id="opsSearch" type="search" placeholder="Поиск по комментарию и категории" value="${esc(opsQ)}">
+  <input class="inp" id="opsSearch" type="search" placeholder="Поиск по комментарию и категории" value="${esc(opsQ)}">${opsQ||opsType!=='all'?`<p class="small muted" style="margin:8px 2px 0">Найдено ${list.length} на ${rub(list.reduce((a,t)=>a+(t.type==='expense'?myShare(t):t.rub),0))}${opsQ?` · <button class="btn sm ghost" data-clearq="1">Сбросить</button>`:''}</p>`:''}
   ${list.length?Object.entries(by).map(([d,ts])=>`<div class="day">${dayTitle(d)}</div><div class="list">${ts.map(txRow).join('')}</div>`).join(''):'<p class="muted" style="margin-top:14px">Операций нет. Нажми «+» внизу или «Загрузить выписку».</p>'}
   </section>`;
 }
@@ -601,14 +637,82 @@ function viewTips(){
   </div>`;
 }
 
+/* ---- analysis ---- */
+let anaK=mk(today()),anaP=3;
+function periodKeys(endK,n){const ks=[];for(let i=n-1;i>=0;i--)ks.push(addMonths(endK,-i));return ks}
+function periodStats(ks){
+  const set=new Set(ks);let inc=0,spent=0,debtPaid=0;const by={},places={},wd=[0,0,0,0,0,0,0];let small=0,smallN=0;
+  for(const t of S.tx){if(!set.has(t.date.slice(0,7)))continue;
+    if(t.type==='income')inc+=t.rub;
+    else if(t.type==='debt')debtPaid+=t.rub;
+    else if(t.type==='expense'){const v=myShare(t);spent+=v;by[t.cat]=(by[t.cat]||0)+v;
+      if(t.cat!=='home'){wd[(pd(t.date).getDay()+6)%7]+=v;const n=(t.note||cat(t.cat).name).trim();const key=n.toLowerCase();(places[key]=places[key]||{name:n,sum:0,n:0,cat:t.cat}).sum+=v;places[key].n++;if(v<=350){small+=v;smallN++}}}}
+  return {inc,spent,debtPaid,by,places,wd,small,smallN};
+}
+function viewAnalysis(){
+  const ks=periodKeys(anaK,anaP),prevKs=periodKeys(addMonths(anaK,-anaP),anaP);
+  const P=periodStats(ks),Q=periodStats(prevKs);const n=anaP;
+  const out=P.spent+P.debtPaid;const saveRate=P.inc>0?(P.inc-out)/P.inc:0;
+  const cats=Object.entries(P.by).sort((a,b)=>b[1]-a[1]);const max=cats.length?cats[0][1]:1;
+  const places=Object.values(P.places).sort((a,b)=>b.sum-a.sum).slice(0,8);
+  const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  const [ey,em]=anaK.split('-').map(Number);const [sy,sm]=ks[0].split('-').map(Number);
+  const label=n===1?monthTitle(anaK):`${cap(MONS[sm-1])} ${sy!==ey?sy+' ':''}— ${MONS[em-1]} ${ey}`;
+  const top=cats.filter(([id])=>id!=='home')[0];const totNoHome=P.spent-(P.by.home||0);
+  const ins=[];
+  if(top&&totNoHome>0)ins.push(`Больше всего уходит на «${cat(top[0]).name}» — ${Math.round(top[1]/totNoHome*100)}% трат без жилья, ${rub(top[1]/n)} в месяц.`);
+  if(P.smallN>=10)ins.push(`Мелкие покупки до 350 ₽: ${P.smallN} шт. на ${rub(P.small)}. В месяц это ${rub(P.small/n)} — незаметно, но заметно.`);
+  const wdMax=P.wd.indexOf(Math.max(...P.wd));if(Math.max(...P.wd)>0)ins.push(`Самый «дорогой» день недели — ${['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'][wdMax]}.`);
+  if(P.inc>0)ins.push(saveRate>=0.1?`Остаётся ${Math.round(saveRate*100)}% дохода — хорошо, держи так.`:saveRate>=0?`Остаётся всего ${Math.round(saveRate*100)}% дохода. Цель — хотя бы 10%.`:`Расходы больше доходов на ${rub(-(P.inc-out))} за период.`);
+  const wmax=Math.max(1,...P.wd);
+  return `<div class="grid two">
+  <section class="card span"><div class="row between wrapr" style="gap:10px"><div class="monthnav"><button data-ak="-1" aria-label="Раньше">‹</button><b>${label}</b><button data-ak="1" aria-label="Позже">›</button></div>
+    <div class="seg" style="min-width:210px">${[[1,'Месяц'],[3,'3 мес'],[6,'6 мес']].map(([v,l])=>`<button data-ap="${v}" aria-pressed="${anaP===v}">${l}</button>`).join('')}</div></div>
+    <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi in"><small>Пришло${n>1?' · в мес':''}</small><b class="num">${rub(P.inc/n)}</b></div><div class="kpi out"><small>Траты${n>1?' · в мес':''}</small><b class="num">${rub(P.spent/n)}</b></div><div class="kpi"><small>Кредиты${n>1?' · в мес':''}</small><b class="num">${rub(P.debtPaid/n)}</b></div><div class="kpi" style="background:var(--lav);border-color:transparent"><small>Остаётся от дохода</small><b class="num" style="color:var(--lav-ink)">${P.inc>0?Math.round(saveRate*100)+'%':'—'}</b></div></div>
+    <div class="fig" id="anaTrend" role="img" aria-label="Доходы и расходы по месяцам"></div>
+    <div class="legend"><span><i style="background:var(--mint-ink)"></i>пришло</span><span><i style="background:var(--peach-ink)"></i>траты + кредиты</span></div></section>
+  <section class="card"><h2>Категории</h2><p class="small muted" style="margin:-4px 0 10px">Нажми — откроются операции. Справа — изменение к прошлому периоду.</p>
+    ${cats.length?cats.map(([id,v])=>{const c=cat(id);const p=Q.by[id]||0;const d=p?Math.round((v-p)/p*100):null;return `<button class="li catbar" data-acat="${esc(id)}"><span class="t"><span class="row between"><b>${esc(c.name)}</b><b class="num">${rub(v/n)}${n>1?'<small class="muted"> /мес</small>':''}</b></span><span class="bar" style="margin:6px 0 2px"><i style="width:${Math.max(2,v/max*100).toFixed(1)}%;background:${esc(c.color)}"></i></span></span><span class="delta ${d>0?'up':d<0?'down':''}">${d==null?'—':(d>0?'+':'')+d+'%'}</span></button>`}).join(''):'<p class="muted small">За этот период трат нет.</p>'}</section>
+  <section class="card"><h2>Где тратишь чаще всего</h2>${places.length?`<div class="list">${places.map((p,i)=>`<div class="li"><span class="sw" style="background:${esc(cat(p.cat).color)}">${i+1}</span><span class="t"><b>${esc(p.name)}</b><span>${p.n} раз · в среднем ${rub(p.sum/p.n)}</span></span><span class="amt">${rub(p.sum)}</span></div>`).join('')}</div>`:'<p class="muted small">Пока пусто.</p>'}</section>
+  <section class="card peach"><h2 style="color:var(--peach-ink)">По дням недели</h2><div class="wdbars">${P.wd.map((v,i)=>`<div class="wd"><span class="num small">${v?kfmt(v/n):''}</span><i style="height:${Math.max(4,v/wmax*100)}%;animation-delay:${i*50}ms" class="${i===wdMax&&v?'hot':''}"></i><b>${days[i]}</b></div>`).join('')}</div><p class="small" style="margin:8px 0 0">Траты без жилья${n>1?', в среднем за месяц':''}.</p></section>
+  <section class="card lav"><h2 style="color:var(--lav-ink)">Выводы</h2>${ins.length?`<ul class="ins">${ins.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="small">Данных пока мало.</p>'}</section>
+  </div>`;
+}
+function drawAnaTrend(){
+  const s=$('#anaTrend');if(!s)return;const ks=periodKeys(anaK,6);let data=ks.map(k=>{const st=stats(k);return {k,inc:st.inc,out:st.spent}});const f0=data.findIndex(d=>d.inc||d.out);data=f0<0?[]:data.slice(f0);if(data.length<2){s.style.display='none';return}
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H||(s.__w===W&&s.__h===H))return;s.__w=W;s.__h=H;
+    const top=22,bot=24,l=8,r=8;const max=Math.max(1,...data.map(d=>Math.max(d.inc,d.out)))*1.08;const X=i=>l+(W-l-r)*i/(data.length-1),Y=v=>top+(H-top-bot)*(1-v/max);
+    const path=key=>data.map((d,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(d[key]).toFixed(1)}`).join('');
+    const sel=new Set(periodKeys(anaK,anaP));let o='';
+    data.forEach((d,i)=>{if(sel.has(d.k))o+=`<rect x="${(X(i)-14).toFixed(1)}" y="${top-6}" width="28" height="${H-top-bot+6}" rx="10" fill="var(--pill)" opacity=".55"/>`;o+=`<text x="${X(i).toFixed(1)}" y="${H-5}" text-anchor="middle" style="${d.k===anaK?'fill:var(--ink);font-weight:800':''}">${MONS[+d.k.slice(5)-1]}</text>`});
+    o+=`<path class="area-fade" d="${path('inc')}L${X(data.length-1)},${Y(0)}L${X(0)},${Y(0)}Z" fill="var(--mint-ink)" opacity=".1"/>`;
+    o+=`<path class="line-draw" pathLength="1" d="${path('inc')}" fill="none" stroke="var(--mint-ink)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    o+=`<path class="line-draw" pathLength="1" d="${path('out')}" fill="none" stroke="var(--peach-ink)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:.15s"/>`;
+    data.forEach((d,i)=>{o+=`<circle class="pop" style="animation-delay:${.6+i*.05}s" cx="${X(i).toFixed(1)}" cy="${Y(d.inc).toFixed(1)}" r="3.5" fill="var(--mint-ink)"/><circle class="pop" style="animation-delay:${.7+i*.05}s" cx="${X(i).toFixed(1)}" cy="${Y(d.out).toFixed(1)}" r="3.5" fill="var(--peach-ink)"/>`;if(d.k===anaK&&d.out)o+=`<text x="${X(i).toFixed(1)}" y="${(Math.min(Y(d.inc),Y(d.out))-9).toFixed(1)}" text-anchor="middle" style="fill:var(--ink)">${kfmt(d.out)}</text>`});
+    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${o}</svg>`};
+  draw();if(window.__roA)window.__roA.disconnect();window.__roA=new ResizeObserver(draw);window.__roA.observe(s);
+}
+function goalsHtml(){
+  if(!S.goals.length)return `<section class="card lav"><div class="row between"><h2 style="margin:0;color:var(--lav-ink)">Цели</h2><button class="btn sm" data-goal="">Добавить</button></div><p class="small" style="margin:8px 0 0">Подушка, отпуск, покупка — сумма и срок, остальное посчитается.</p></section>`;
+  return `<section class="card lav"><div class="row between"><h2 style="margin:0;color:var(--lav-ink)">Цели</h2><button class="btn sm ghost" data-goal="">Добавить</button></div>
+  <div class="stack" style="margin-top:10px">${S.goals.map(g=>{const p=g.target?g.saved/g.target:0;const dl=pd(g.deadline);const T=today();const ml=Math.max(1,(dl.getFullYear()-T.getFullYear())*12+dl.getMonth()-T.getMonth()+(dl.getDate()>=T.getDate()?1:0));const need=Math.max(0,g.target-g.saved)/ml;
+  return `<div class="row" style="gap:12px">${svgRing(p,Math.round(p*100)+'%')}<div style="flex:1"><b>${esc(g.name)}</b><div class="num small">${rub(g.saved)} из ${rub(g.target)}</div><div class="small muted">${p>=1?'достигнута':`~${rub(need)}/мес до ${dayTitle(g.deadline)}`}</div><div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-goaladd="${esc(g.id)}">Пополнить</button><button class="btn sm ghost" data-goal="${esc(g.id)}">Изменить</button></div></div></div>`}).join('')}</div></section>`;
+}
+function frequent(){const since=ymd(addDays(today(),-90));const m={};for(const t of S.tx){if(t.type!=='expense'||t.date<since||t.cat==='home'||t.cat==='people'||!t.note)continue;const a=Math.round(t.rub);const k=t.note.toLowerCase()+'|'+t.cat+'|'+a;(m[k]=m[k]||{n:0,note:t.note,cat:t.cat,amount:a}).n++}return Object.values(m).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).slice(0,6)}
+const reduceMotion=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+function countUp(root){if(reduceMotion)return;root.querySelectorAll('.big.num, .kpi b, .hero-stats b, .tile b').forEach(el=>{const t=el.textContent.trim();if(!/^−?[\d\s ]+ ₽$/.test(t))return;const neg=t.startsWith('−');const v=+t.replace(/[^\d]/g,'')*(neg?-1:1);if(!v)return;const t0=performance.now(),D=800;const step=now=>{const k=Math.min(1,(now-t0)/D);const e=1-Math.pow(1-k,3);el.textContent=rub(v*e);if(k<1)requestAnimationFrame(step);else el.textContent=t};requestAnimationFrame(step)})}
+
 /* ---- render ---- */
 function render(){
-  $('#title').textContent={home:'Финансы',ops:'Операции',debts:'Долги и платежи',goals:'Цели',tips:'Советы'}[tab];
+  $('#title').textContent={home:'Финансы',ops:'Операции',debts:'Долги и платежи',goals:'Цели',ana:'Анализ',tips:'Советы'}[tab];
   document.querySelectorAll('nav.tabs button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===tab)||b.dataset.tab===tab&&b.setAttribute('aria-current','page'));
   document.querySelectorAll('nav.tabs button').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  const v=$('#view');v.innerHTML=(tab==='home'?viewHome:tab==='ops'?viewOps:tab==='debts'?viewDebts:tab==='goals'?viewGoals:viewTips)();
+  const v=$('#view');v.innerHTML=(tab==='home'?viewHome:tab==='ops'?viewOps:tab==='debts'?viewDebts:tab==='goals'?viewGoals:tab==='ana'?viewAnalysis:viewTips)();
+  v.classList.toggle('anim',animNext);
   if(tab==='home'){drawMonthChart();drawDonut();drawDaily()}
   if(tab==='debts')drawBurn();
+  if(tab==='ana')drawAnaTrend();
+  if(animNext)countUp(v);animNext=false;
   if(!storageOk)v.insertAdjacentHTML('afterbegin','<div class="alert bad" style="margin-bottom:12px"><span class="dot"></span><span>Браузер не даёт сохранять данные. Сохрани резервную копию в ⚙ Настройках, иначе записи пропадут.</span></div>');
   try{localStorage.setItem('finance.tab',tab)}catch(e){}
 }
@@ -625,6 +729,7 @@ function commitTx(t,old){if(old){applyTx(old,-1);const i=S.tx.findIndex(x=>x.id=
 function removeTx(t){applyTx(t,-1);S.tx=S.tx.filter(x=>x.id!==t.id);save();render()}
 
 function txSheet(preset){
+  const FQ=frequent();
   const old=preset&&preset.id?S.tx.find(x=>x.id===preset.id):null;
   const main=S.accounts.find(a=>a.kind==='main')?.id||S.accounts[0].id;
   const f=Object.assign({type:'expense',amount:'',cur:'RUB',date:ymd(today()),cat:'',src:'',acc:main,to:'piggy',debt:'',note:'',shared:false,share:50,payer:'me',goal:''},old?{...old,amount:old.amount}:preset||{});
@@ -651,7 +756,7 @@ function txSheet(preset){
     $('#sheet').innerHTML=`<div class="grab"></div><h3>${old?'Изменить операцию':'Новая операция'}</h3>
       <div class="seg">${types.map(([v,l])=>`<button data-ty="${v}" aria-pressed="${f.type===v}">${l}</button>`).join('')}</div>
       <div class="amount-box"><input class="amount-in" id="fAmount" inputmode="decimal" placeholder="0" value="${esc(f.amount)}" aria-label="Сумма"><select class="inp" id="fCur" aria-label="Валюта">${['RUB',...Object.keys(S.rates)].map(c=>`<option ${c===f.cur?'selected':''}>${c}</option>`).join('')}</select></div>
-      ${chips?`<p class="lbl" style="margin:0 0 6px">${f.type==='expense'?'Категория — нажми, и трата сохранится':f.type==='income'?'Источник — нажми, и доход сохранится':'Какой долг — нажми, и платёж сохранится'}</p><div class="chips">${chips}</div>`:''}
+      ${f.type==='expense'&&!old&&FQ.length?`<p class="lbl" style="margin:0 0 6px">Часто — одно нажатие, и записано</p><div class="chips" style="margin-bottom:12px">${FQ.map((x,i)=>`<button class="chip" data-fq="${i}"><i style="background:${esc(cat(x.cat).color)}"></i>${esc(x.note.length>22?x.note.slice(0,21)+'…':x.note)} · ${rub(x.amount)}</button>`).join('')}</div>`:''}${chips?`<p class="lbl" style="margin:0 0 6px">${f.type==='expense'?'Категория — нажми, и трата сохранится':f.type==='income'?'Источник — нажми, и доход сохранится':'Какой долг — нажми, и платёж сохранится'}</p><div class="chips">${chips}</div>`:''}
       ${f.type==='transfer'?`<div class="fgrid" style="margin-top:4px"><div class="field"><label for="fAcc">Откуда</label><select class="inp" id="fAcc">${accOpts(f.acc)}</select></div><div class="field"><label for="fTo">Куда</label><select class="inp" id="fTo">${accOpts(f.to)}</select></div><div class="field"><label for="fGoal">Для цели</label><select class="inp" id="fGoal"><option value="">—</option>${S.goals.map(g=>`<option value="${esc(g.id)}" ${g.id===f.goal?'selected':''}>${esc(g.name)}</option>`).join('')}</select></div></div><p class="small muted" style="margin:8px 0 0">Переводы между своими счетами не считаются ни доходом, ни расходом.</p>`:''}
       <details class="more" ${old||f.type==='transfer'?'open':''} style="margin-top:12px"><summary>Дата, счёт, комментарий</summary><div class="stack">
         <div class="fgrid"><div class="field"><label for="fDate">Дата</label><input class="inp" id="fDate" type="date" value="${esc(f.date)}"></div>${f.type!=='transfer'?`<div class="field"><label for="fAcc">Счёт</label><select class="inp" id="fAcc">${accOpts(f.acc)}</select></div>`:''}</div>
@@ -663,6 +768,7 @@ function txSheet(preset){
     s.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{read();f.type=b.dataset.ty;paint()});
     s.querySelector('#fCur').onchange=()=>{read();paint()};
     s.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{f.cat=b.dataset.c;finish()});
+    s.querySelectorAll('[data-fq]').forEach(b=>b.onclick=()=>{const x=FQ[+b.dataset.fq];s.querySelector('#fAmount').value=x.amount;const nn=s.querySelector('#fNote');if(nn)nn.value=x.note;f.cat=x.cat;finish()});
     s.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{f.src=b.dataset.s;finish()});
     s.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{read();const d=debt(b.dataset.d);if(!(num(f.amount)>0)){f.debt=d.id;const e=events(new Date(today().getFullYear(),today().getMonth(),1),addDays(today(),45)).find(x=>x.kind==='debt'&&x.ref===d.id&&!x.paid);f.amount=String(Math.round((e?e.amount:d.pay||0)*100)/100);paint();return}f.debt=d.id;finish()});
     s.querySelector('#fSave').onclick=finish;
@@ -840,12 +946,16 @@ stmtInput.onchange=async()=>{const f=stmtInput.files[0];stmtInput.value='';if(!f
 /* ---- events ---- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,rect[data-mk]');if(!b)return;
-  if(b.dataset.tab){tab=b.dataset.tab;window.scrollTo(0,0);render();return}
-  if(b.dataset.tabGo){tab=b.dataset.tabGo;window.scrollTo(0,0);render();return}
-  if(b.dataset.k){homeK=addMonths(homeK,+b.dataset.k);render();return}
-  if(b.dataset.mk){homeK=b.dataset.mk;render();return}
+  if(b.dataset.tab){animNext=tab!==b.dataset.tab||true;tab=b.dataset.tab;window.scrollTo(0,0);render();return}
+  if(b.dataset.tabGo){animNext=true;tab=b.dataset.tabGo;window.scrollTo(0,0);render();return}
+  if(b.dataset.k){animNext=true;homeK=addMonths(homeK,+b.dataset.k);render();return}
+  if(b.dataset.mk){animNext=true;homeK=b.dataset.mk;render();return}
   if(b.dataset.ok){opsK=addMonths(opsK,+b.dataset.ok);render();return}
   if(b.dataset.ot){opsType=b.dataset.ot;render();return}
+  if(b.dataset.clearq){opsQ='';opsType='all';render();return}
+  if(b.dataset.ak){animNext=true;anaK=addMonths(anaK,+b.dataset.ak);render();return}
+  if(b.dataset.ap){animNext=true;anaP=+b.dataset.ap;render();return}
+  if(b.dataset.acat){const c=cat(b.dataset.acat);opsK=anaK;opsType='expense';opsQ=c.name;animNext=true;tab='ops';window.scrollTo(0,0);render();return}
   if(b.dataset.pr){S.settings.priority=b.dataset.pr;save();render();return}
   if(b.dataset.edit){txSheet({id:b.dataset.edit});return}
   if(b.dataset.debt!==undefined&&b.closest('#view')){debtSheet(b.dataset.debt);return}
@@ -870,7 +980,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='opsSearch'){opsQ=e.target.value;const pos=e.target.selectionStart;render();const i=$('#opsSearch');i.focus();i.setSelectionRange(pos,pos)}
   if(e.target.id==='extraPay'){extraPay=+e.target.value;const y=window.scrollY;render();window.scrollTo(0,y);const r=$('#extraPay');r&&r.focus()}
 });
-try{const t=localStorage.getItem('finance.tab');if(t&&['home','ops','debts','goals','tips'].includes(t))tab=t}catch(e){}
+try{const t=localStorage.getItem('finance.tab');if(t&&['home','ops','debts','ana','tips'].includes(t))tab=t}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&document.querySelector('link[rel=manifest]')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 render();
 }
